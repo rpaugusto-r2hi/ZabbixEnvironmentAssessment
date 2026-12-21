@@ -1,13 +1,15 @@
 # Zabbix Environment Assessment
 
-![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Version](https://img.shields.io/badge/version-2.0.0--alpha.2-blue)
 ![Python](https://img.shields.io/badge/Python-3.x-blue)
 ![Zabbix](https://img.shields.io/badge/Zabbix-6.0%20%7C%207.0-red)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
-Independent assessment and monitoring governance toolkit for Zabbix environments.
+Independent Zabbix assessment and monitoring governance toolkit.
 
-Designed to provide operational visibility, configuration inventory, maintenance governance, trigger recurrence analysis, and migration readiness through automated data collection and reporting.
+Designed to improve operational visibility, monitoring governance,
+problem management and infrastructure reliability through automated
+data collection and reporting.
 
 **CLI First · Web Optional · API Ready**
 
@@ -15,192 +17,100 @@ Designed to provide operational visibility, configuration inventory, maintenance
 
 ## Overview
 
-Zabbix Environment Assessment extends the operational visibility of Zabbix by collecting, processing, and consolidating information through its native API.
+Zabbix Environment Assessment collects and consolidates information
+through the native Zabbix API.
 
-The project focuses on monitoring governance, operational reliability, continuous improvement, and problem management.
+Each deployment is dedicated to a single Zabbix instance.
 
-Each deployment operates independently and is dedicated to a single Zabbix instance.
+The project does not require direct database access, additional
+monitoring agents or modifications to monitored hosts.
 
-No direct database access or modifications to the monitored environment are required.
+All assessments can be executed independently of a web application.
 
-## Key Features
+## Features
 
-- Read-only Zabbix API integration.
-- Environment inventory and configuration assessment.
-- Maintenance and blackout governance.
-- Recurring trigger analysis.
-- Migration readiness assessment.
-- Structured JSON output.
-- Executive HTML reports.
-- Interactive offline HTML reports.
-- CSV exports.
-- SMTP email distribution.
-- Centralized report configuration.
-- Reusable email distribution groups.
-- Linux scheduler integration.
+| Module | Description | Status |
+|---|---|---|
+| Environment | Monitoring platform inventory | Validated |
+| Maintenance | Maintenance and blackout governance | Implemented |
+| Recurrence | Recurring trigger analysis | Integration in progress |
+| Migration | Upgrade readiness assessment | Available |
+| Reporting | Executive and operational HTML reports | Implemented |
+| Email | Automated SMTP distribution | Under validation |
+| Web Application | Flask interface and REST API | Planned |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    ZBX[Zabbix API] --> API[Zabbix Service]
+    CLI[main.py] --> ENV[Environment]
+    CLI --> MNT[Maintenance]
+    CLI --> REC[Recurrence]
+    CLI --> MIG[Migration]
 
-    API --> ENV[Environment Collector]
-    API --> MNT[Maintenance Collector]
-    API --> REC[Recurrence Collector]
-    API --> MIG[Migration Collector]
+    ENV --> API[Zabbix Service]
+    MNT --> API
+    REC --> API
+    MIG --> API
+
+    API --> ZBX[Zabbix API]
 
     ENV --> JSON[Structured JSON]
     MNT --> JSON
     REC --> JSON
     MIG --> JSON
 
-    JSON --> REP[Report Generators]
-
-    REP --> HTML[HTML Reports]
-    REP --> CSV[CSV Reports]
-    REP --> SMTP[Email Service]
-
     JSON --> MASTER[Zabbix Master Item]
-    MASTER --> DEP[Dependent Items]
-    DEP --> GRAFANA[Grafana Dashboards]
+    MASTER --> GRAFANA[Grafana Dashboards]
+
+    MNT --> REP[Report Service]
+    REP --> HTML[HTML Reports]
+    REP --> EMAIL[Email Service]
+    EMAIL --> SMTP[SMTP Relay]
 ```
-
-The collection and reporting components are designed to operate independently of a web application.
-
-## Assessment Modules
-
-### Environment Assessment
-
-Provides a consolidated inventory of the monitoring platform.
-
-- Hosts and monitored hosts.
-- Host groups.
-- Proxies.
-- Templates.
-- Items and unsupported items.
-- Triggers.
-- Discovery rules.
-- Actions.
-- Administrative resources.
-
-The resulting JSON can be used for administrative dashboards and monitoring platform governance.
-
-### Maintenance Assessment
-
-Provides operational visibility into maintenance configurations and monitoring blackout status.
-
-#### Monitoring Overview
-
-- Total monitored hosts.
-- Hosts currently in maintenance.
-- Hosts outside maintenance.
-- Blackout ratio.
-- Hosts with data collection.
-- Hosts without data collection.
-- Associated maintenance configurations.
-
-#### Maintenance Governance
-
-Maintenance configurations are classified according to configurable operational policies.
-
-| Classification | Default policy |
-|---|---|
-| Standard | Up to 7 days |
-| Exception | Over 7 and up to 30 days |
-| Extended | Over 30 days |
-| Recurring | Scheduled operational maintenance |
-| Unknown | Insufficient classification data |
-
-Exceptions and recurring schedules may require operational authorization.
-
-Configuration validity does not necessarily represent continuous blackout duration.
-
-#### Weekly Maintenance Report
-
-The report provides:
-
-- Executive monitoring overview.
-- Blackout age distribution.
-- Maintenance policy classification.
-- Configurations expired during the last 7 days.
-- Configurations expiring during the next 7 days.
-- Upcoming maintenance configurations.
-- Interactive maintenance inventory.
-- Detailed blackout host inventory.
-- Dynamic search.
-- Independent pagination with 50 records per page.
-
-The interactive HTML report operates offline without external dependencies.
-
-### Trigger Recurrence Assessment
-
-Identifies recurring problems based on historical Zabbix events.
-
-Designed to support problem management and reduce repetitive operational incidents.
-
-#### Simple Report
-
-- Top 50 recurring triggers.
-- All severity levels.
-- Ranking position.
-- Host.
-- Problem description.
-- Severity.
-- HTML email body without attachments.
-
-#### Complete Report
-
-- Weekly event comparison.
-- Recurrence trends.
-- Trigger behavior analysis.
-- Priority recurrence overview.
-- Detailed CSV export.
-
-### Migration Assessment
-
-Provides infrastructure information to support Zabbix upgrade and migration planning.
-
-- Proxy inventory.
-- Proxy connectivity.
-- Proxy mapping.
-- Monitored host distribution.
-- Administrative proxy identification.
-- Migration readiness indicators.
 
 ## Project Structure
 
 ```text
 ZabbixEnvironmentAssessment/
+├── main.py
+├── environment.py
+├── maintenance.py
+├── recurrence.py
+├── migration.py
+├── recurrence_email.py
+├── recurrence_report.py
+│
 ├── collectors/
 │   ├── environment.py
 │   ├── maintenance/
 │   ├── recurrence/
 │   └── migration/
-├── config/
-│   ├── reports.json
-│   └── recipients.example.json
+│
 ├── modules/
 │   ├── config_service.py
 │   ├── zabbix_service.py
 │   ├── email_service.py
 │   ├── recipient_service.py
+│   ├── report_service.py
 │   └── exceptions.py
+│
 ├── reports/
 │   ├── common.py
 │   ├── maintenance.py
 │   ├── recurrence.py
 │   └── templates/
+│
+├── config/
+│   ├── reports.json
+│   └── recipients.example.json
+│
 ├── scripts/
 │   └── run_report.sh
+│
 ├── tests/
 ├── data/
-├── main.py
-├── maintenance.py
-├── recurrence.py
-├── migration.py
-├── recurrence_report.py
-├── recurrence_email.py
+├── prepare_release.ps1
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
@@ -212,36 +122,35 @@ ZabbixEnvironmentAssessment/
 
 - Python 3.
 - Access to the Zabbix API.
-- A valid Zabbix API token.
+- Valid Zabbix API token.
 - Appropriate read permissions.
-- SMTP server access for email distribution.
+- SMTP relay access for email distribution.
 - Linux or Windows.
 
 Python dependencies are defined in `requirements.txt`.
 
 ## Installation
 
-Clone the repository:
+Download or clone the repository.
 
 ```bash
 git clone <repository-url>
-
 cd ZabbixEnvironmentAssessment
 ```
 
-Create a virtual environment:
+Create a Python virtual environment:
 
 ```bash
 python3 -m venv .venv
 ```
 
-Activate the virtual environment on Linux:
+Linux:
 
 ```bash
 source .venv/bin/activate
 ```
 
-On Windows:
+Windows:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -255,13 +164,12 @@ python -m pip install -r requirements.txt
 
 ## Configuration
 
-Create the local configuration files from the provided examples.
+Create the local configuration files.
 
 Linux:
 
 ```bash
 cp .env.example .env
-
 cp config/recipients.example.json config/recipients.json
 ```
 
@@ -269,13 +177,12 @@ Windows:
 
 ```powershell
 Copy-Item .env.example .env
-
 Copy-Item config/recipients.example.json config/recipients.json
 ```
 
-### Zabbix Connection
+### Zabbix Configuration
 
-Configure the Zabbix API connection in `.env`.
+Configure the following variables in `.env`:
 
 ```ini
 ENVIRONMENT_ID=ZABBIX
@@ -286,17 +193,39 @@ ZABBIX_TIMEOUT=60
 ZABBIX_VERIFY_SSL=true
 ```
 
-Use a dedicated API token with the minimum permissions required for the assessment scope.
+Use a dedicated API token with the minimum permissions
+required for the assessment scope.
+
+### SMTP Configuration
+
+```ini
+SMTP_HOST=
+SMTP_PORT=25
+SMTP_USERNAME=
+SMTP_TIMEOUT=30
+SMTP_STARTTLS=true
+SMTP_VERIFY_SSL=true
+```
+
+The current EmailService uses an SMTP relay.
+
+`SMTP_USERNAME` defines the sender address and does not
+perform SMTP authentication.
+
+The legacy aliases `SMTP_SERVER` and `SMTP_SENDER`
+are also supported.
+
+Keep SSL certificate verification enabled whenever possible.
 
 ### Report Configuration
 
-Report policies are managed through:
+Report behavior and governance policies are defined in:
 
 ```text
 config/reports.json
 ```
 
-Example maintenance configuration:
+Maintenance configuration example:
 
 ```json
 {
@@ -316,11 +245,14 @@ Example maintenance configuration:
 }
 ```
 
-Email distribution must remain disabled until configuration and report validation are completed.
+Email distribution is disabled by default.
+
+Enable email distribution only after validating the SMTP
+configuration, generated reports and recipient groups.
 
 ### Email Distribution Groups
 
-Reusable recipient groups are defined in:
+Recipient groups are defined in:
 
 ```text
 config/recipients.json
@@ -337,43 +269,152 @@ Example:
     "management": {
         "to": [],
         "cc": []
+    },
+    "sre": {
+        "to": [],
+        "cc": []
     }
 }
 ```
 
-The recipient service is designed to consolidate distribution groups and remove duplicate addresses.
+Recipient groups can be reused by multiple reports.
 
-SMTP credentials must be configured locally using the variables defined in `.env.example`.
+Duplicate addresses are removed automatically.
 
 ## Usage
 
+The `main.py` file is the central application entry point.
+
+```bash
+python main.py --help
+```
+
+Display the application version:
+
+```bash
+python main.py --version
+```
+
 ### Environment Assessment
+
+```bash
+python main.py environment
+```
+
+For backward compatibility, running the application without
+arguments executes the Environment Assessment.
 
 ```bash
 python main.py
 ```
 
+The assessment provides:
+
+- Total, enabled and disabled hosts.
+- Host groups.
+- Operational and administrative proxies.
+- Templates.
+- Items and unsupported items.
+- Triggers.
+- Discovery rules.
+- Actions.
+- Administrative resources.
+
+The result is returned as structured JSON.
+
 ### Maintenance Assessment
 
-Generate the compact JSON output:
+Generate compact JSON:
 
 ```bash
-python maintenance.py
+python main.py maintenance
 ```
 
-Generate the detailed inventory:
+Generate detailed JSON:
 
 ```bash
-python maintenance.py --detailed > maintenance_detailed.json
+python main.py maintenance --detailed
 ```
 
-Generate the executive email body and interactive HTML report:
+Export detailed inventory:
 
 ```bash
-python -c "import json; from reports.maintenance import generate; print(generate(json.load(open('maintenance_detailed.json', encoding='utf-8-sig')), 'data/reports'))"
+python main.py maintenance --detailed > maintenance_detailed.json
 ```
 
-Generated files:
+Generate HTML reports without sending email:
+
+```bash
+python main.py maintenance --report
+```
+
+Collect, generate and distribute the weekly report:
+
+```bash
+python main.py maintenance --send
+```
+
+The `--send` argument executes the complete reporting workflow:
+
+1. Load application configuration.
+2. Collect detailed maintenance information.
+3. Validate collection results.
+4. Generate HTML reports.
+5. Resolve email distribution groups.
+6. Send the report through the SMTP relay.
+
+No intermediate JSON export is required.
+
+Email distribution requires explicit execution with `--send`
+and email distribution enabled in `config/reports.json`.
+
+#### Maintenance Indicators
+
+- Monitored hosts.
+- Hosts currently in blackout.
+- Hosts outside blackout.
+- Blackout ratio.
+- Hosts with and without data collection.
+- Associated maintenance configurations.
+- Valid, future and expired configurations.
+- Maintenance policy classification.
+- Configurations requiring review.
+- Recently expired and upcoming expiration indicators.
+
+#### Maintenance Policy
+
+| Classification | Default policy |
+|---|---|
+| Standard | Up to 7 days |
+| Exception | Over 7 and up to 30 days |
+| Extended | Over 30 days |
+| Recurring | Scheduled operational maintenance |
+| Unknown | Insufficient classification data |
+
+Policy classification does not confirm operational authorization.
+
+Configuration validity does not necessarily represent continuous
+blackout duration.
+
+#### Maintenance Reports
+
+The executive email body contains:
+
+- Monitoring Overview.
+- Blackout Age.
+- Maintenance Policy.
+- Weekly Activity.
+
+The interactive HTML attachment additionally provides:
+
+- Maintenance Inventory.
+- Hosts Currently in Blackout.
+- Global inventory search.
+- Independent table pagination.
+- 50 records per page.
+- Offline browser access.
+
+Generated reports are stored in:
 
 ```text
 data/reports/
@@ -384,46 +425,71 @@ data/reports/
 ### Trigger Recurrence Assessment
 
 ```bash
-python recurrence.py > recurrence.json
+python main.py recurrence
 ```
 
-Generate the simplified report:
+The recurrence module identifies frequently recurring triggers
+and supports operational problem management.
 
-```bash
-python recurrence_report.py recurrence.json --simple
-```
+#### Simple Report
 
-Generate the complete report:
+- Top 50 recurring triggers.
+- Ranking position.
+- Host.
+- Problem description.
+- Severity.
+- HTML email body.
 
-```bash
-python recurrence_report.py recurrence.json --complete
-```
+#### Complete Report
 
-Preview email distribution:
+- Weekly event comparison.
+- Recurrence trends.
+- Priority recurrence overview.
+- Detailed CSV export.
 
-```bash
-python recurrence_email.py recurrence.json --simple
-```
+The existing recurrence report and email entry points are retained
+during the transition to the centralized ReportService.
 
-Send the report:
-
-```bash
-python recurrence_email.py recurrence.json --simple --send
-```
-
-The recurrence email entry points are retained from the previous implementation. Review their configuration requirements before enabling email distribution.
+Centralized recurrence reporting and email distribution are
+currently under development.
 
 ### Migration Assessment
 
 ```bash
-python migration.py
+python main.py migration
 ```
+
+Provides infrastructure information to support Zabbix
+upgrade and migration planning.
+
+- Proxy inventory.
+- Proxy connectivity.
+- Proxy mapping.
+- Monitored host distribution.
+- Administrative proxy identification.
+- Migration readiness indicators.
+
+## Command Reference
+
+| Command | Purpose |
+|---|---|
+| `python main.py` | Default Environment Assessment |
+| `python main.py environment` | Environment JSON |
+| `python main.py maintenance` | Maintenance JSON |
+| `python main.py maintenance --detailed` | Detailed inventory |
+| `python main.py maintenance --report` | Generate HTML reports |
+| `python main.py maintenance --send` | Generate and send report |
+| `python main.py recurrence` | Recurrence assessment |
+| `python main.py migration` | Migration assessment |
+| `python main.py --version` | Application version |
+| `python main.py --help` | Command reference |
 
 ## Zabbix and Grafana Integration
 
 Assessment results are returned as structured JSON.
 
-The compact JSON output can be collected through a Zabbix Master Item and processed using dependent items.
+The compact output can be consumed by a Zabbix Master Item
+and processed through dependent items.
 
 ```mermaid
 flowchart LR
@@ -433,69 +499,117 @@ flowchart LR
     D --> E[Grafana]
 ```
 
-This approach allows assessment metrics to be stored, visualized, and monitored using the existing observability infrastructure.
+The Environment Assessment preserves the default execution
+behavior to support existing integrations.
+
+Maintenance metrics can also be collected independently.
 
 The application does not require Grafana to generate reports.
 
-## Automation
+## Linux Automation
 
-The project is designed to support scheduled execution using:
+The application supports direct execution through Python
+without requiring Flask or an additional REST API.
 
-- Linux crontab.
-- systemd timers.
-- Shell scripts.
-- Windows Task Scheduler.
+Example weekly Maintenance Report schedule:
 
-The collectors can run directly through Python without requiring a web application or an additional REST API.
+```cron
+0 7 * * 1 /opt/ZabbixEnvironmentAssessment/.venv/bin/python /opt/ZabbixEnvironmentAssessment/main.py maintenance --send >> /opt/ZabbixEnvironmentAssessment/logs/maintenance.log 2>&1
+```
 
-The unified report execution pipeline is currently under development.
+Before enabling scheduled execution:
+
+- Validate the Python environment.
+- Configure local credentials.
+- Configure recipient groups.
+- Validate SMTP distribution.
+- Create the log directory.
+- Verify filesystem permissions.
+- Configure concurrency protection where required.
+
+Linux deployment and scheduler integration must be validated
+before production use.
 
 ## Compatibility
 
 | Platform | Status |
 |---|---|
-| Zabbix 6.0 LTS | Maintenance collection validated |
+| Zabbix 6.0 LTS | Environment and Maintenance validated |
 | Zabbix 7.0 LTS | Previous collector versions validated |
 | Zabbix 8.0 | Planned validation |
-| Linux | Target deployment platform |
 | Windows | Development and testing |
+| Linux | Target deployment platform |
 
 API behavior may vary between Zabbix versions.
-
-Compatibility tests are provided to support validation before deployment.
 
 ## Testing
 
 Validate Python syntax:
 
 ```bash
-python -m compileall modules collectors reports
+python -m compileall modules collectors reports main.py
 ```
 
-Run unit tests:
+Run Maintenance policy unit tests:
 
 ```bash
 python -m unittest discover -s tests -p "test_maintenance_policy.py" -v
 ```
 
-API compatibility tests require a valid local Zabbix configuration and should be executed separately.
+API compatibility tests require a valid local Zabbix configuration.
+
+## Release Preparation
+
+A Windows PowerShell utility is provided to prepare
+a sanitized copy of the project for distribution.
+
+```powershell
+powershell.exe -NoProfile -File .\prepare_release.ps1
+```
+
+The release preparation process:
+
+- Copies allowed source files.
+- Excludes local credentials.
+- Excludes recipient lists.
+- Excludes generated assessment data.
+- Disables email distribution in the release copy.
+- Sanitizes authorized presentation references.
+- Scans source files for potentially sensitive information.
+- Generates a local security audit.
+- Blocks releases with unresolved findings.
+
+Local sanitization rules are required in:
+
+```text
+config/release_rules.json
+```
+
+The original development project is not modified.
+
+A successful scan indicates that no configured rules detected
+potentially sensitive references.
+
+Manual source review and publication authorization
+remain mandatory.
 
 ## Security
 
-- Use dedicated API tokens.
+- Use dedicated read-only API tokens.
 - Apply the principle of least privilege.
-- Keep SSL certificate verification enabled.
-- Never commit API tokens or SMTP credentials.
-- Never publish customer-specific inventory data.
-- Keep generated reports outside version control.
-- Validate recipient groups before enabling email distribution.
-- Review generated reports before external distribution.
+- Keep SSL verification enabled.
+- Never commit credentials.
+- Never commit real email distribution lists.
+- Never publish customer inventory data.
+- Review generated reports before distribution.
+- Review source code before publication.
 
 The following files and directories must remain local:
 
 ```text
 .env
 config/recipients.json
+config/release_rules.json
 data/reports/
 data/snapshots/
 logs/
@@ -506,49 +620,59 @@ maintenance_detailed.json
 
 - Reuse existing components.
 - Avoid duplicated business logic.
-- Keep collectors independent from presentation layers.
+- Preserve existing operational integrations.
+- Separate collection from presentation.
 - Maintain structured JSON contracts.
-- Separate configuration from implementation.
+- Centralize configuration.
 - Minimize external dependencies.
 - Prioritize operational reliability.
 - Keep deployment simple.
-- Avoid unnecessary infrastructure requirements.
 
 ## Roadmap
 
-### Version 2.0 — Core Consolidation
+### Version 2.0.0-alpha.1
 
-- [x] Shared Zabbix API service
+- [x] Initial project structure
+- [x] Shared API service
 - [x] Centralized configuration
 - [x] Recipient service
 - [x] Maintenance assessment
 - [x] Maintenance policy classification
-- [x] Maintenance HTML reports
-- [x] Interactive inventory pagination
-- [x] Zabbix 6.0 maintenance collection validation
-- [ ] Maintenance SMTP integration
-- [ ] Recurrence v2 integration
-- [ ] Unified report service
-- [ ] Unified CLI
+
+### Version 2.0.0-alpha.2
+
+- [x] Central application entry point
+- [x] Independent Environment Assessment entry point
+- [x] Backward-compatible default execution
+- [x] Shared ReportService
+- [x] Automated Maintenance reporting workflow
+- [x] Interactive HTML pagination
+- [x] SMTP configuration compatibility
+- [x] Release sanitization
+- [ ] Final SMTP delivery validation
+- [ ] Linux deployment validation
+
+### Next Releases
+
+- [ ] Recurrence ReportService integration
+- [ ] Unified recurrence reporting workflow
 - [ ] Linux scheduler validation
-- [ ] Production release
-
-### Future Evolution
-
+- [ ] Zabbix 8.0 compatibility
 - [ ] Local snapshot history
 - [ ] Flask web application
 - [ ] REST API
 - [ ] Report Center
-- [ ] Zabbix 8.0 compatibility
 - [ ] Optional container deployment
 
 ## Project Status
 
-Version 2.0 is currently under active development.
+Version 2.0.0-alpha.2 is under active development.
 
-The current priority is the consolidation and production validation of Maintenance and Trigger Recurrence reporting.
+The current priority is production validation of automated
+Maintenance reporting and consolidation of Trigger Recurrence.
 
-The web application is planned as an optional extension and will not be required for scheduled collection or email distribution.
+The future web application will remain optional and will not
+be required for scheduled collection or report distribution.
 
 ## License
 
