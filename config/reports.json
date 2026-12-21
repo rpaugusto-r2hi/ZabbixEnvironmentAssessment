@@ -8,7 +8,7 @@
                         "expiring_days":  7,
                         "email":  {
                                       "recipients":  [
-                                                         "operations"
+                                                         "sre"
                                                      ],
                                       "attachment":  true,
                                       "enabled":  false
