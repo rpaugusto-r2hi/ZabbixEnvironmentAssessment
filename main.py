@@ -7,7 +7,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
-VERSION = "2.0.0-alpha.2"
+VERSION = "2.0.0-alpha.3"
 
 ASSESSMENTS = {
     "environment": "environment.py",
@@ -25,7 +25,7 @@ def main():
 
     parser = argparse.ArgumentParser(
         description="Zabbix Environment Assessment",
-        epilog="Maintenance reporting: maintenance --report or maintenance --send"
+        epilog="Reporting: maintenance or recurrence --report / --send"
     )
 
     parser.add_argument(
@@ -45,16 +45,20 @@ def main():
     args, remaining = parser.parse_known_args()
 
     if "--report" in remaining or "--send" in remaining:
-        if args.assessment != "maintenance":
-            parser.error("Report orchestration is currently available for maintenance only.")
-        report_parser = argparse.ArgumentParser(prog="main.py maintenance")
+        if args.assessment not in ("maintenance", "recurrence"):
+            parser.error("Reporting is available for maintenance and recurrence only.")
+        report_parser = argparse.ArgumentParser(prog="main.py " + args.assessment)
         report_parser.add_argument("--report", action="store_true")
         report_parser.add_argument("--send", action="store_true")
+        if args.assessment == "recurrence":
+            modes = report_parser.add_mutually_exclusive_group()
+            modes.add_argument("--simple", dest="mode", action="store_const", const="simple")
+            modes.add_argument("--complete", dest="mode", action="store_const", const="complete")
         options = report_parser.parse_args(remaining)
         try:
             import json
             from modules.report_service import ReportService
-            result = ReportService().run("maintenance", send=options.send)
+            result = ReportService().run(args.assessment, send=options.send, mode=getattr(options, "mode", None))
             print(json.dumps(result, ensure_ascii=True))
             return 0
         except Exception as error:

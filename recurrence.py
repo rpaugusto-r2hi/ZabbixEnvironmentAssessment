@@ -41,7 +41,7 @@ TOP_LIMIT = 50
 RECURRENCE_THRESHOLD = 5
 
 
-def main():
+def collect(top_limit=TOP_LIMIT, recurrence_threshold=RECURRENCE_THRESHOLD):
 
     started = time.perf_counter()
 
@@ -183,7 +183,7 @@ def main():
             )
         )
 
-        top_events = events[:TOP_LIMIT]
+        top_events = events[:top_limit]
 
         # ========================================
         # COLLECT TRIGGERS
@@ -369,14 +369,14 @@ def main():
                 "event_variation_percent": total_variation,
                 "previous_unique_triggers": len(previous_events),
                 "previous_recurring_triggers": sum(
-                    row["occurrences"] >= RECURRENCE_THRESHOLD
+                    row["occurrences"] >= recurrence_threshold
                     for row in previous_events
                 ),
                 "trend": trend_summary,
                 "unique_triggers": len(events),
                 "recurring_triggers": sum(
                     row["occurrences"] >=
-                    RECURRENCE_THRESHOLD
+                    recurrence_threshold
                     for row in events
                 ),
                 "top_triggers": len(top_triggers),
@@ -388,9 +388,9 @@ def main():
             },
 
             "collection": {
-                "top_limit": TOP_LIMIT,
+                "top_limit": top_limit,
                 "recurrence_threshold": (
-                    RECURRENCE_THRESHOLD
+                    recurrence_threshold
                 ),
                 "triggers_enriched": len(triggers),
                 "triggers_missing": missing_triggers,
@@ -447,13 +447,19 @@ def main():
             3
         )
 
+    return result
+
+
+def main():
+    result = collect()
     payload = json.dumps(result, ensure_ascii=False, indent=2)
     if sys.platform == "win32" and hasattr(sys.stdout, "buffer"):
         sys.stdout.buffer.write((payload + "\n").encode("utf-8"))
         sys.stdout.buffer.flush()
     else:
         print(payload)
+    return 0 if result["metadata"]["collection_status"] == "success" else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
