@@ -1,4 +1,5 @@
 import csv
+import re
 
 from datetime import datetime, timedelta
 from html import escape
@@ -655,6 +656,7 @@ def build_priority_simple(rows):
 
     headers = [
         "#",
+        "CUSTOMER",
         "HOST",
         "PROBLEM",
         "SEVERITY"
@@ -699,6 +701,7 @@ def build_priority_simple(rows):
         cells = [
 
             esc(index),
+            esc(customer(r)),
 
             "<b>"
             + esc(hosts(r))
@@ -741,7 +744,9 @@ def build_priority_simple(rows):
 def generate(
     data,
     output,
-    report_mode=DEFAULT_REPORT_MODE
+    report_mode=DEFAULT_REPORT_MODE,
+    top_limit=None,
+    simple_csv=True
 ):
 
     # ========================================
@@ -762,8 +767,6 @@ def generate(
 
     m = data["metadata"]
 
-    s = data["summary"]
-
     if m["collection_status"] != "success":
 
         raise ValueError(
@@ -775,6 +778,7 @@ def generate(
     # REPORT PERIOD
     # ========================================
 
+    s = data["summary"]
     start = datetime.strptime(
         data["period"]["start"][:10],
         "%Y-%m-%d"
@@ -804,17 +808,17 @@ def generate(
 
     environment = m["environment_id"]
 
-    if not environment or any(
-        not (c.isalnum() or c in "-_")
-        for c in environment
-    ):
+    if not isinstance(environment, str) or not environment.strip():
 
         raise ValueError(
             "Invalid environment identifier."
         )
 
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", environment).strip("_-")
+    if not slug:
+        raise ValueError("Invalid environment filename.")
     stem = (
-        environment
+        slug
         + "_Recurrence_"
         + week
     )
@@ -856,11 +860,15 @@ def generate(
 
     if report_mode == "simple":
 
-        rows = all_rows[:SIMPLE_TOP_LIMIT]
+        rows = all_rows[:top_limit or SIMPLE_TOP_LIMIT]
 
     else:
 
-        rows = all_rows[:COMPLETE_TOP_LIMIT]
+        rows = all_rows[:top_limit or COMPLETE_TOP_LIMIT]
+
+    s = dict(s)
+    s["top_events"] = sum(r["occurrences"] for r in rows)
+    s["top_affected_hosts"] = len({h["hostid"] for r in rows for h in r.get("hosts", [])})
 
     priority = [
         r
@@ -968,10 +976,10 @@ def generate(
     # GENERATE CSV
     # ========================================
 
-    generate_csv(
-        rows,
-        csv_path
-    )
+    if report_mode == "complete" or simple_csv:
+        generate_csv(rows, csv_path)
+    else:
+        csv_path = None
 
     # ========================================
     # SAVE HTML

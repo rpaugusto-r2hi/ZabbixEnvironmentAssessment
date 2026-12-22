@@ -38,3 +38,8 @@ def bar(value,maximum,c):
 
 def cards(items):
     return '<table role="presentation" width="100%" cellspacing="0"><tr>' + "".join(card(k, v, "", c) for k, v, c in items) + "</tr></table>"
+
+
+def parse_timestamp(value):
+    from datetime import datetime, timezone
+    return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)

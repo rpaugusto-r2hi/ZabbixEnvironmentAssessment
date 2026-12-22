@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from string import Template
 
-from reports.common import esc, table, cards
+from reports.common import esc, table, cards, parse_timestamp
 
 
 # ========================================
@@ -110,9 +110,7 @@ def generate(data, output):
     # COLLECTION DATE
     # ========================================
 
-    stamp = datetime.fromisoformat(
-        m["collected_at"].replace("Z", "+00:00")
-    )
+    stamp = parse_timestamp(m["collected_at"])
 
     if stamp.tzinfo is None:
 
