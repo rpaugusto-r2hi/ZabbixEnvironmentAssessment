@@ -26,6 +26,9 @@ class RecurrenceHostCollector:
             ]
         }
 
+        if self.service.get_version().startswith("6.0."):
+            params["selectGroups"] = params.pop("selectHostGroups")
+
         result = self.service.call(
             method="host.get",
             params=params
@@ -42,7 +45,7 @@ class RecurrenceHostCollector:
                 "hostname": row["host"],
                 "name": row["name"],
                 "status": int(row["status"]),
-                "hostgroups": row.get("hostgroups", []),
+                "hostgroups": row.get("hostgroups", row.get("groups", [])),
                 "tags": row.get("tags", [])
             }
 
