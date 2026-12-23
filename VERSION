@@ -1,1 +1,4 @@
-2.0.0-alpha.2
+2.0.0-alpha.3
+
+
+rsync -av --no-owner --no-group --no-perms --exclude='__pycache__/' /home/pam-mon/assessment_alpha3/ /etc/zabbix/environment-assessment/
