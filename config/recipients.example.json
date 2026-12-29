@@ -1,26 +1,14 @@
 {
-    "operations":  {
-                       "to":  [
-
-                              ],
-                       "cc":  [
-
-                              ]
-                   },
-    "management":  {
-                       "to":  [
-
-                              ],
-                       "cc":  [
-
-                              ]
-                   },
-    "sre":  {
-                "to":  [
-
-                       ],
-                "cc":  [
-
-                       ]
-            }
+    "operations": {
+        "to": [],
+        "cc": []
+    },
+    "management": {
+        "to": [],
+        "cc": []
+    },
+    "sre": {
+        "to": [],
+        "cc": []
+    }
 }

@@ -1,3 +1,4 @@
+import argparse
 import os
 import json
 import time
@@ -41,7 +42,8 @@ TOP_LIMIT = 50
 RECURRENCE_THRESHOLD = 5
 
 
-def collect(top_limit=TOP_LIMIT, recurrence_threshold=RECURRENCE_THRESHOLD):
+def collect(top_limit=TOP_LIMIT, recurrence_threshold=RECURRENCE_THRESHOLD,
+            period_days=7, rolling=False):
 
     started = time.perf_counter()
 
@@ -103,43 +105,56 @@ def collect(top_limit=TOP_LIMIT, recurrence_threshold=RECURRENCE_THRESHOLD):
         # ========================================
 
         local_tz = timezone(timedelta(hours=-3))
+        if rolling:
+            from modules.period_manager import PeriodManager
+            periods = PeriodManager.build(period_days, now=int(now.timestamp()))
+            time_from = periods['current']['time_from']
+            time_till = periods['current']['time_till']
+            comparison_time_from = periods['previous']['time_from']
+            comparison_time_till = periods['previous']['time_till']
+            previous_week = datetime.fromtimestamp(time_from, local_tz)
+            current_week = datetime.fromtimestamp(time_till + 1, local_tz)
+            comparison_week = datetime.fromtimestamp(comparison_time_from, local_tz)
+        else:
+            if period_days != 7:
+                raise ValueError('Closed weekly reports require 7 days')
 
-        local_now = datetime.now(local_tz)
+            local_now = datetime.now(local_tz)
 
-        current_week = (
-            local_now - timedelta(
-                days=local_now.weekday()
+            current_week = (
+                local_now - timedelta(
+                    days=local_now.weekday()
+                )
+            ).replace(
+                hour=0,
+                minute=0,
+                second=0,
+                microsecond=0
             )
-        ).replace(
-            hour=0,
-            minute=0,
-            second=0,
-            microsecond=0
-        )
 
-        previous_week = (
-            current_week - timedelta(days=7)
-        )
+            previous_week = (
+                current_week - timedelta(days=7)
+            )
         
-        comparison_week = (
-            previous_week - timedelta(days=7)
-        )
+            comparison_week = (
+                previous_week - timedelta(days=7)
+            )
 
-        comparison_time_from = int(
-            comparison_week.timestamp()
-        )
+            comparison_time_from = int(
+                comparison_week.timestamp()
+            )
 
-        comparison_time_till = int(
-            previous_week.timestamp()
-        ) - 1
+            comparison_time_till = int(
+                previous_week.timestamp()
+            ) - 1
 
-        time_from = int(
-            previous_week.timestamp()
-        )
+            time_from = int(
+                previous_week.timestamp()
+            )
 
-        time_till = int(
-            current_week.timestamp()
-        ) - 1
+            time_till = int(
+                current_week.timestamp()
+            ) - 1
 
         # ========================================
         # INITIALIZE COLLECTORS
@@ -161,15 +176,19 @@ def collect(top_limit=TOP_LIMIT, recurrence_threshold=RECURRENCE_THRESHOLD):
         # COLLECT EVENTS
         # ========================================
 
-        events = event_collector.collect(
-            time_from=time_from,
-            time_till=time_till
+        raw_events = event_collector.collect_raw(
+            comparison_time_from, time_till
         )
-        
-        previous_events = event_collector.collect(
-            time_from=comparison_time_from,
-            time_till=comparison_time_till
-        )
+        current_raw = [row for row in raw_events if int(row['clock']) >= time_from]
+        previous_raw = [row for row in raw_events if int(row['clock']) < time_from]
+        events = event_collector.aggregate(current_raw)
+        previous_events = event_collector.aggregate(previous_raw)
+        result['historical_collection'] = dict(event_collector.quality)
+        result['historical_collection'].update({
+            'current_events': len(current_raw),
+            'previous_events': len(previous_raw),
+            'retention_verified': False
+        })
 
         comparison = RecurrenceComparison.compare(
             current_events=events,
@@ -346,12 +365,12 @@ def collect(top_limit=TOP_LIMIT, recurrence_threshold=RECURRENCE_THRESHOLD):
         result.update({
 
             "period": {
-                "type": "previous_week",
+                "type": "rolling" if rolling else "previous_week",
                 "start": previous_week.isoformat(),
                 "end_exclusive": current_week.isoformat(),
                 "time_from": time_from,
                 "time_till": time_till,
-                "days": 7
+                "days": period_days
             },
 
             "comparison_period": {
@@ -359,7 +378,7 @@ def collect(top_limit=TOP_LIMIT, recurrence_threshold=RECURRENCE_THRESHOLD):
                 "end_exclusive": previous_week.isoformat(),
                 "time_from": comparison_time_from,
                 "time_till": comparison_time_till,
-                "days": 7
+                "days": period_days
             },
 
             "summary": {
@@ -401,6 +420,19 @@ def collect(top_limit=TOP_LIMIT, recurrence_threshold=RECURRENCE_THRESHOLD):
             "top_triggers": top_triggers
 
         })
+
+        # ========================================
+        # MANAGEMENT ASSESSMENT
+        # ========================================
+
+        from modules.management_json import ManagementJSON
+
+        ManagementJSON().integrate(
+            result,
+            current_raw,
+            previous_raw,
+            BASE_DIR / "config" / "classification_rules.json"
+        )
 
     except ZabbixAPIError as e:
 
@@ -451,7 +483,13 @@ def collect(top_limit=TOP_LIMIT, recurrence_threshold=RECURRENCE_THRESHOLD):
 
 
 def main():
-    result = collect()
+    parser = argparse.ArgumentParser(description="Historical recurrence assessment")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--D14', dest='period_days', action='store_const', const=14)
+    group.add_argument('--D28', dest='period_days', action='store_const', const=28)
+    parser.set_defaults(period_days=7)
+    args = parser.parse_args()
+    result = collect(period_days=args.period_days, rolling=True)
     payload = json.dumps(result, ensure_ascii=False, indent=2)
     if sys.platform == "win32" and hasattr(sys.stdout, "buffer"):
         sys.stdout.buffer.write((payload + "\n").encode("utf-8"))

@@ -21,7 +21,25 @@
         "mode": "simple",
         "email": {
             "enabled": true,
-            "recipients": ["sre"]
+            "recipients": ["sre","management"]
+        }
+    },
+    "operational": {
+        "enabled": true,
+        "report_days": 7,
+        "email": {
+            "enabled": false,
+            "recipients": ["sre"],
+            "attachment": true
+        }
+    },
+    "governance": {
+        "enabled": true,
+        "report_days": 7,
+        "email": {
+            "enabled": false,
+            "recipients": ["sre"],
+            "attachment": true
         }
     }
 }

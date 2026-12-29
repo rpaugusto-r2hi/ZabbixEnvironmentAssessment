@@ -1,0 +1,41 @@
+{
+    "schema_version": "2.0",
+    "default_value": "unclassified",
+    "normalization": {
+        "lowercase": true,
+        "strip_whitespace": true,
+        "deduplicate": true
+    },
+    "dimensions": {
+        "owner": {
+            "enabled": true,
+            "tags": ["owner"],
+            "aliases": {}
+        },
+        "company": {
+            "enabled": true,
+            "tags": ["company"],
+            "aliases": {}
+        },
+        "component": {
+            "enabled": true,
+            "tags": ["component"],
+            "aliases": {}
+        },
+        "subcomponent": {
+            "enabled": true,
+            "tags": ["subcomponent"],
+            "aliases": {}
+        }
+    },
+    "alert_classification": {
+        "primary_tag": "component",
+        "secondary_tag": "subcomponent",
+        "primary_required": true,
+        "secondary_required": false,
+        "ignore_secondary_without_primary": true,
+        "default_value": "unclassified",
+        "allow_multiple_values": true,
+        "infer_pairs": false
+    }
+}

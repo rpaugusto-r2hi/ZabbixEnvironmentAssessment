@@ -13,7 +13,9 @@ ASSESSMENTS = {
     "environment": "environment.py",
     "maintenance": "maintenance.py",
     "recurrence": "recurrence.py",
-    "migration": "migration.py"
+    "migration": "migration.py",
+    "operational": "recurrence.py",
+    "governance": "recurrence.py"
 }
 
 
@@ -25,7 +27,7 @@ def main():
 
     parser = argparse.ArgumentParser(
         description="Zabbix Environment Assessment",
-        epilog="Reporting: maintenance or recurrence --report / --send"
+        epilog="Reporting: maintenance or recurrence --report / --send; recurrence --D14 / --D28 (JSON only)"
     )
 
     parser.add_argument(
@@ -44,9 +46,18 @@ def main():
 
     args, remaining = parser.parse_known_args()
 
-    if "--report" in remaining or "--send" in remaining:
-        if args.assessment not in ("maintenance", "recurrence"):
-            parser.error("Reporting is available for maintenance and recurrence only.")
+    if any(flag in remaining for flag in ('--D14', '--D28')):
+        if args.assessment != 'recurrence':
+            parser.error('Period flags require recurrence.')
+        if '--report' in remaining or '--send' in remaining:
+            parser.error('Period flags are for historical JSON only; weekly reports remain unchanged.')
+
+    if args.assessment in ("operational", "governance") and not any(x in remaining for x in ("--report", "--send", "--help", "-h")):
+        parser.error("Use --report or --send for this assessment.")
+
+    if "--report" in remaining or "--send" in remaining or args.assessment in ("operational", "governance"):
+        if args.assessment not in ("maintenance", "recurrence", "operational", "governance"):
+            parser.error("Reporting is not available for this assessment.")
         report_parser = argparse.ArgumentParser(prog="main.py " + args.assessment)
         report_parser.add_argument("--report", action="store_true")
         report_parser.add_argument("--send", action="store_true")

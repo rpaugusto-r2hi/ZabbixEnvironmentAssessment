@@ -1,3 +1,5 @@
+# modules/report_service.py
+
 from datetime import datetime
 from pathlib import Path
 from reports.common import parse_timestamp
@@ -74,6 +76,20 @@ class ReportService:
             year, week, _ = start.isocalendar()
             subject = "[SRE] {} | Weekly Trigger Recurrence Report | {:04d}-W{:02d}".format(metadata["environment_id"], year, week)
             body_path, attachment_path = generate(data, BASE_DIR / "data" / "reports", report_mode=mode, top_limit=limit, simple_csv=False)
+        elif report_name in ("operational", "governance"):
+            from recurrence import collect
+            from reports.weekly_management import generate
+            if config.get("report_days", 7) != 7:
+                raise ValueError("Weekly reports require seven days.")
+            data = collect(rolling=False)
+            metadata = data.get("metadata", {})
+            if metadata.get("collection_status") != "success":
+                raise RuntimeError("Weekly collection failed.")
+            start = datetime.strptime(data["period"]["start"][:10], "%Y-%m-%d")
+            year, week, _ = start.isocalendar()
+            title = "Weekly Operational & ITSM Assessment" if report_name == "operational" else "Weekly Monitoring Governance"
+            subject = "[SRE] {} | {} | {:04d}-W{:02d}".format(metadata["environment_id"], title, year, week)
+            body_path, attachment_path = generate(data, BASE_DIR / "data" / "reports", report_name)
         else:
             raise ValueError("Report adapter not implemented: " + report_name)
 
