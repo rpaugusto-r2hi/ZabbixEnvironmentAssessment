@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SRE | Blackouts</title><style>
+            :root {
+                --primary: #1a73e8; --bg: #f8f9fa; --text: #3c4043;
+                --border: #dadce0; --success: #1e8e3e; --danger: #d93025; --warning: #f9ab00;
+            }
+            body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; }
+            .card { background: #fff; border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(60,64,67,0.1); overflow: hidden; }
+            
+            header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fff; }
+            h1 { font-size: 20px; font-weight: 500; margin: 0; color: var(--primary); }
+            .meta { font-size: 12px; color: #70757a; }
+
+            /* Tabs Estilo Material Design */
+            .tab-nav { display: flex; background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px; gap: 8px; }
+            .tab-link { 
+                padding: 14px 20px; cursor: pointer; border: none; background: none; 
+                font-size: 14px; font-weight: 500; color: #5f6368; border-bottom: 3px solid transparent;
+                transition: 0.2s;
+            }
+            .tab-link:hover { color: var(--primary); background: #f1f3f4; }
+            .tab-link.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+            .tab-pane { display: none; padding: 24px; animation: fadeIn 0.3s; }
+            .tab-pane.active { display: block; }
+
+            table { width: 100%; border-collapse: collapse; }
+            th { text-align: left; font-size: 12px; text-transform: uppercase; color: #70757a; padding: 12px; border-bottom: 2px solid var(--border); }
+            td { padding: 16px 12px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 14px; }
+            
+            .maint-title { font-weight: 600; color: #202124; display: block; margin-bottom: 4px; }
+            .maint-desc { font-size: 12px; color: #5f6368; font-style: italic; }
+            
+            .badge { padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+            .active-bg { background: #e6f4ea; color: var(--success); }
+            .expired-bg { background: #fce8e6; color: var(--danger); }
+            .approaching-bg { background: #fef7e0; color: var(--warning); }
+
+            details { background: #f1f3f4; border-radius: 4px; padding: 8px; }
+            summary { cursor: pointer; font-weight: 600; color: var(--primary); font-size: 13px; }
+            .host-list { margin-top: 8px; font-family: 'Consolas', monospace; font-size: 12px; color: #444; line-height: 1.6; word-break: break-all; }
+
+            @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        [hidden]{display:none!important} .search{padding:16px 24px} input{padding:10px;width:min(90%,480px);border:1px solid #dadce0;border-radius:4px}
+ table { table-layout: fixed; }
+ th, td { overflow-wrap: anywhere; }
+ td { padding: 12px 14px; line-height: 1.45; }
+ td:nth-child(2) p { margin: 8px 0 0; font-size: 12px; }
+ .badge { display: inline-block; padding: 3px 9px; }
+ .host-list { word-break: normal; overflow-wrap: anywhere; }
+ tbody tr:hover { background: #f8fafc; }
+ .tab-nav { flex-wrap: wrap; }
+ .table-wrap { overflow-x: auto; }
+ table { min-width: 780px; }
+ @media(max-width: 800px) { body { padding: 8px; } main { padding: 0 12px 12px !important; } }
+ </style></head><body><div class="card"><header><div><h1>SRE Zabbix Maintenance Report</h1><span class="meta">@@META@@</span></div></header><nav class="tab-nav">@@TABS@@</nav><div class="search"><input id="q" placeholder="Search hostname, maintenance or ticket..." aria-label="Search"><span id="count" aria-live="polite"></span></div><main style="padding:0 24px 24px"><div class="table-wrap"><table><colgroup><col style="width:34%"><col style="width:22%"><col style="width:16%"><col style="width:28%"></colgroup><thead><tr><th>Maintenance</th><th>Validity / Status</th><th>Schedule</th><th>Inventory</th></tr></thead><tbody>@@ROWS@@</tbody></table></div><p class="meta">Permanent configurations excluded. Expired: last 31 days. Direct host inventory only; group membership is not expanded. Validity is not proof of actual blackout.</p></main></div><script>var tab='all',q=document.getElementById('q'),rows=Array.from(document.querySelectorAll('tbody tr'));function filter(){var term=q.value.toLowerCase().trim(),n=0;rows.forEach(function(r){r.hidden=!( (tab==='all'||r.dataset.tab===tab)&&r.textContent.toLowerCase().includes(term));if(!r.hidden){n++;if(term)r.querySelector('details').open=true;}});document.getElementById('count').textContent=' '+n+' records';}document.querySelectorAll('.tab-link').forEach(function(b){b.onclick=function(){tab=b.dataset.key;document.querySelectorAll('.tab-link').forEach(function(x){x.classList.toggle('active',x===b)});filter();};});q.oninput=filter;filter();</script></body></html>

@@ -1,6 +1,6 @@
 # Zabbix Environment Assessment
 
-![Version](https://img.shields.io/badge/version-2.0.0--alpha.2-blue)
+![Version](https://img.shields.io/badge/version-2.0.0--alpha.4-blue)
 ![Python](https://img.shields.io/badge/Python-3.x-blue)
 ![Zabbix](https://img.shields.io/badge/Zabbix-6.0%20%7C%207.0-red)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
@@ -233,8 +233,7 @@ Maintenance configuration example:
         "enabled": true,
         "report_days": 7,
         "standard_days": 7,
-        "exception_days": 30,
-        "long_term_days": 30,
+        "permanent_days": 31,
         "expiring_days": 7,
         "email": {
             "enabled": false,
@@ -666,7 +665,7 @@ maintenance_detailed.json
 
 ## Project Status
 
-Version 2.0.0-alpha.2 is under active development.
+Version 2.0.0-alpha.4 is under active development.
 
 The current priority is production validation of automated
 Maintenance reporting and consolidation of Trigger Recurrence.
@@ -689,3 +688,12 @@ Monitoring & Observability | SRE | Automation
 **Zabbix Environment Assessment**
 
 Monitoring Governance · Operational Reliability · Continuous Improvement
+
+## Maintenance reporting (alpha.4)
+
+- `python main.py maintenance --report`: detailed governance report.
+- `python main.py maintenance --simple --report`: operational summary and searchable HTML.
+- `python main.py maintenance --annual --report`: year-to-date inventory with monthly filtering.
+- Replace `--report` with `--send` to distribute using local email configuration.
+- Permanent configurations exceed 31 days; the annual permanent tab includes only currently valid configurations. Deleted configurations are not recoverable from the current API inventory.
+- Release preparation produces a timestamped review folder and a fixed-name deployment ZIP with SHA256 checksum. Local configuration and generated data must not be published.

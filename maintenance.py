@@ -37,7 +37,7 @@ def collect(detailed=False):
                 raise ValueError('Missing configuration: ' + key)
         timeout = int(os.getenv('ZABBIX_TIMEOUT', '60'))
         policy = settings()
-        days = policy['long_term_days']
+        days = policy['permanent_days']
         metadata['policy'] = policy
         if timeout <= 0 or days <= 0:
             raise ValueError('Timeout and long-term days must be positive')
@@ -50,7 +50,7 @@ def collect(detailed=False):
         metadata['long_term_days'] = days
         if detailed:
             for config in configs:
-                config.update(classify(config, policy['standard_days'], policy['exception_days']))
+                config.update(classify(config, policy['standard_days'], policy['permanent_days']))
             result['details'] = {'hosts_in_blackout': [h for h in hosts if int(h['maintenance_status']) == 1], 'maintenance_configurations': configs}
         metadata['collection_status'] = 'success'
     except ZabbixAPIError as e:

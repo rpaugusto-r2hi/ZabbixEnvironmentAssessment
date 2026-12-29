@@ -10,7 +10,7 @@ from modules.zabbix_service import ZabbixService
 from modules.exceptions import ZabbixAPIError
 from modules.event_tag_assessment import EventTagAssessment
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def collect_active_problems(service):

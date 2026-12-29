@@ -1,45 +1,53 @@
 {
-    "maintenance": {
-        "enabled": true,
-        "report_days": 7,
-        "standard_days": 7,
-        "exception_days": 30,
-        "long_term_days": 30,
-        "expiring_days": 7,
-        "email": {
-            "enabled": true,
-            "recipients": ["sre"],
-            "attachment": true
-        }
-    },
-    "recurrence": {
-        "enabled": true,
-        "report_days": 7,
-        "top_limit": 50,
-        "complete_top_limit": 20,
-        "recurrence_threshold": 5,
-        "mode": "simple",
-        "email": {
-            "enabled": true,
-            "recipients": ["sre","management"]
-        }
-    },
-    "operational": {
-        "enabled": true,
-        "report_days": 7,
-        "email": {
-            "enabled": false,
-            "recipients": ["sre"],
-            "attachment": true
-        }
-    },
-    "governance": {
-        "enabled": true,
-        "report_days": 7,
-        "email": {
-            "enabled": false,
-            "recipients": ["sre"],
-            "attachment": true
-        }
-    }
+    "maintenance":  {
+                        "enabled":  true,
+                        "report_days":  7,
+                        "standard_days":  7,
+                        "expiring_days":  7,
+                        "email":  {
+                                      "recipients":  [
+                                                         "sre"
+                                                     ],
+                                      "attachment":  true,
+                                      "enabled":  false
+                                  },
+                        "permanent_days":  31
+                    },
+    "recurrence":  {
+                       "enabled":  true,
+                       "report_days":  7,
+                       "top_limit":  50,
+                       "complete_top_limit":  20,
+                       "recurrence_threshold":  5,
+                       "mode":  "simple",
+                       "email":  {
+                                     "recipients":  [
+                                                        "sre",
+                                                        "management"
+                                                    ],
+                                     "enabled":  false
+                                 }
+                   },
+    "operational":  {
+                        "enabled":  true,
+                        "report_days":  7,
+                        "email":  {
+                                      "recipients":  [
+                                                         "sre"
+                                                     ],
+                                      "attachment":  true,
+                                      "enabled":  false
+                                  }
+                    },
+    "governance":  {
+                       "enabled":  true,
+                       "report_days":  7,
+                       "email":  {
+                                     "recipients":  [
+                                                        "sre"
+                                                    ],
+                                     "attachment":  true,
+                                     "enabled":  false
+                                 }
+                   }
 }

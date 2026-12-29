@@ -5,7 +5,7 @@ from pathlib import Path
 from modules.event_classifier import EventClassifier
 
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 classifier = EventClassifier(
     BASE_DIR / "config" / "classification_rules.json"

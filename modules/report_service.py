@@ -53,7 +53,16 @@ class ReportService:
             subject = "[SRE] {} | Weekly Maintenance Report | {:04d}-W{:02d}".format(
                 metadata["environment_id"], year, week
             )
-            body_path, attachment_path = generate(data, BASE_DIR / "data" / "reports")
+            if mode == "simple":
+                from reports.maintenance_simple import generate as generate_simple
+                subject = "[SRE] {} | Weekly Zabbix Maintenance Report | {:04d}-W{:02d}".format(metadata["environment_id"], year, week)
+                body_path, attachment_path = generate_simple(data, BASE_DIR / "data" / "reports")
+            elif mode == "annual":
+                from reports.maintenance_annual import generate as generate_annual
+                subject = "[SRE] {} | Annual Maintenance Report | {:04d}".format(metadata["environment_id"], stamp.year)
+                body_path, attachment_path = generate_annual(data, BASE_DIR / "data" / "reports")
+            else:
+                body_path, attachment_path = generate(data, BASE_DIR / "data" / "reports")
             body_path, attachment_path = Path(body_path), Path(attachment_path)
         elif report_name == "recurrence":
             from recurrence import collect

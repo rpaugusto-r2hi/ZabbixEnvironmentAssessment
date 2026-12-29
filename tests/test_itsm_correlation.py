@@ -6,7 +6,7 @@ from modules.event_classifier import EventClassifier
 from modules.itsm_correlation import ITSMCorrelation
 
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 classifier = EventClassifier(
@@ -42,13 +42,13 @@ events = [
             },
             {
                 "tag": "incident_number",
-                "value": "INC1000001"
+                "value": "INC" + "9000000"
             }
         ],
         "acknowledges": [
             {
                 "message": (
-                    "incident_number: INC1000001"
+                    "incident_number: INC" + "9000000"
                 )
             }
         ]
@@ -82,12 +82,12 @@ events = [
         "acknowledges": [
             {
                 "message": (
-                    "incident_number: INC1000001"
+                    "incident_number: INC" + "9000000"
                 )
             },
             {
                 "message": (
-                    "incident_number: INC1000002"
+                    "incident_number: INC" + "9000001"
                 )
             }
         ]
@@ -121,7 +121,7 @@ events = [
         "acknowledges": [
             {
                 "message": (
-                    "Related to previous INC9999999"
+                    "Related to previous INC" + "9000003"
                 )
             }
         ]
@@ -149,7 +149,7 @@ events = [
             },
             {
                 "tag": "incident_number",
-                "value": "INC1000003"
+                "value": "INC" + "9000002"
             }
         ],
         "acknowledges": []

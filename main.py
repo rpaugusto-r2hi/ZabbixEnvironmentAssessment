@@ -7,7 +7,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
-VERSION = "2.0.0-alpha.3"
+VERSION = "2.0.0-alpha.4"
 
 ASSESSMENTS = {
     "environment": "environment.py",
@@ -61,6 +61,10 @@ def main():
         report_parser = argparse.ArgumentParser(prog="main.py " + args.assessment)
         report_parser.add_argument("--report", action="store_true")
         report_parser.add_argument("--send", action="store_true")
+        if args.assessment == "maintenance":
+            modes = report_parser.add_mutually_exclusive_group()
+            modes.add_argument("--simple", dest="mode", action="store_const", const="simple")
+            modes.add_argument("--annual", dest="mode", action="store_const", const="annual")
         if args.assessment == "recurrence":
             modes = report_parser.add_mutually_exclusive_group()
             modes.add_argument("--simple", dest="mode", action="store_const", const="simple")

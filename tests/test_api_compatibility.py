@@ -6,7 +6,7 @@ from modules.config_service import ConfigService
 from modules.zabbix_service import ZabbixService
 
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def main():

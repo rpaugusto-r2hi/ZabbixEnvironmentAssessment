@@ -199,18 +199,18 @@ def generate(data, output):
 
     report_days = policy.get("report_days", 7)
     standard_days = policy.get("standard_days", 7)
-    exception_days = policy.get("exception_days", 30)
+    permanent_days = policy.get("permanent_days", 31)
     expiring_days = policy.get("expiring_days", 7)
 
     if (
         report_days != 7
         or standard_days != 7
-        or exception_days != 30
+        or permanent_days != 31
         or expiring_days != 7
     ):
 
         raise ValueError(
-            "Report schema requires 7/30 day policy."
+            "Report schema requires 7/31 day policy."
         )
 
     # ========================================
@@ -253,11 +253,11 @@ def generate(data, output):
 
             return "Up to 7 days"
 
-        if value <= exception_days:
+        if value <= permanent_days:
 
-            return "Over 7 to 30 days"
+            return "Over 7 to 31 days"
 
-        return "Over 30 days"
+        return "Over 31 days"
 
     ages = Counter(
         bucket(host)
@@ -370,13 +370,13 @@ def generate(data, output):
                 GREEN
             ),
             (
-                "Over 7 to 30 days",
-                ages["Over 7 to 30 days"],
+                "Over 7 to 31 days",
+                ages["Over 7 to 31 days"],
                 AMBER
             ),
             (
-                "Over 30 days",
-                ages["Over 30 days"],
+                "Over 31 days",
+                ages["Over 31 days"],
                 RED
             )
         ])
@@ -406,11 +406,11 @@ def generate(data, output):
             "exception_configurations"
         ),
         (
-            "Extended",
+            "Permanent",
             "extended_configurations"
         ),
         (
-            "Recurring",
+            "Recurring (overlapping)",
             "recurring_configurations"
         ),
         (
